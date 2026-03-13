@@ -1,0 +1,56 @@
+graph TB
+    subgraph CLIENT["📱 Client Layer - React Native Mobile App (Expo)"]
+        direction LR
+        subgraph SCREENS["Screens"]
+            LS["LoginScreen"]
+            RS["RegisterScreen"]
+            AS["AttendanceScreen"]
+            DS["DashboardScreen"]
+            AD["AdminDashboard"]
+            SAD["SuperAdminDashboard"]
+            FRS["FaceRegisterScreen"]
+            PS["ProfileScreen"]
+            EP["EditProfile"]
+            AE["AddEmployee"]
+        end
+        subgraph CORE["Core"]
+            AP["AuthProvider\n(Context API)"]
+            NAV["AppNavigator\n(React Navigation)"]
+        end
+        subgraph LIBS["Libraries"]
+            CAM["Expo Camera"]
+            LOC["Expo Location"]
+            FB_SDK["Firebase SDK"]
+        end
+    end
+
+    subgraph BACKEND["🖥️ Backend Layer - FastAPI Server (Python, Port 8000)"]
+        direction LR
+        REG_EP["/register Endpoint"]
+        MATCH_EP["/match Endpoint"]
+        DF["DeepFace\n(ArcFace Model)"]
+        EMB["Embeddings Storage\n(*.npy files)"]
+        REG_EP --> DF
+        MATCH_EP --> DF
+        DF --> EMB
+    end
+
+    subgraph CLOUD["☁️ Cloud Services"]
+        direction LR
+        FA["🔐 Firebase Auth\n(Authentication)"]
+        FS["🗄️ Cloud Firestore\n(Database)"]
+        CL["🖼️ Cloudinary CDN\n(Image Storage)"]
+    end
+
+    CLIENT -- "HTTP POST\n(Face Images)" --> BACKEND
+    BACKEND -- "JSON Response\n(Match Results)" --> CLIENT
+    CLIENT -- "Firebase SDK\n(Auth)" --> FA
+    CLIENT -- "Firebase SDK\n(CRUD)" --> FS
+    CLIENT -- "HTTPS\n(Photo Upload)" --> CL
+
+    style CLIENT fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    style BACKEND fill:#fbe9e7,stroke:#d84315,stroke-width:2px
+    style CLOUD fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style SCREENS fill:#e8f5e9,stroke:#2e7d32
+    style CORE fill:#fff3e0,stroke:#ef6c00
+    style LIBS fill:#e0f7fa,stroke:#00838f

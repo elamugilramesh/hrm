@@ -1,0 +1,56 @@
+graph TB
+    subgraph MOBILE["📱 Mobile Device (Android / iOS)"]
+        direction TB
+        RN["React Native App\n(Expo Managed)"]
+        EXCAM["Expo Camera Module"]
+        EXLOC["Expo Location Module"]
+        FBSDK["Firebase JS SDK"]
+    end
+
+    subgraph SERVER["🖥️ Backend Server (Local / Cloud VM)"]
+        direction TB
+        subgraph PYTHON["Python 3.10+ Runtime"]
+            FASTAPI["FastAPI App\n(main.py, Port 8000)"]
+            UVICORN["Uvicorn ASGI Server"]
+            DEEPFACE["DeepFace Library\n(ArcFace Model)"]
+            TF["TensorFlow Runtime"]
+            NP["NumPy"]
+        end
+        subgraph STORAGE["File System"]
+            NPY["embeddings/*.npy\n(Face Embedding Files)"]
+        end
+        FASTAPI --> DEEPFACE
+        DEEPFACE --> TF
+        FASTAPI --> NP
+        NP --> NPY
+    end
+
+    subgraph FIREBASE["☁️ Firebase (Google Cloud Platform)"]
+        direction TB
+        AUTH["Firebase Authentication\nService"]
+        FSTORE["Cloud Firestore Database"]
+        subgraph COLLECTIONS["Firestore Collections"]
+            UC["users"]
+            AC["attendance"]
+            SC["siteLocations/\n{coords}/dates/\n{date}/attendance"]
+        end
+        FSTORE --> COLLECTIONS
+    end
+
+    subgraph CDN["🖼️ Cloudinary CDN"]
+        direction TB
+        IMGSTORE["Image Storage Service"]
+        CONFIG["Cloud: dopqbv7id\nPreset: attendance_upload"]
+    end
+
+    MOBILE -- "HTTPS / Firebase SDK" --> FIREBASE
+    MOBILE -- "HTTP REST API\n(Port 8000)" --> SERVER
+    MOBILE -- "HTTPS / Upload API" --> CDN
+
+    style MOBILE fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    style SERVER fill:#fbe9e7,stroke:#d84315,stroke-width:2px
+    style FIREBASE fill:#fff8e1,stroke:#f9a825,stroke-width:2px
+    style CDN fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style PYTHON fill:#ffebee,stroke:#c62828
+    style STORAGE fill:#fce4ec,stroke:#880e4f
+    style COLLECTIONS fill:#fff3e0,stroke:#ef6c00

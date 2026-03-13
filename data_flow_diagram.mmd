@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph Mobile App
+        A[Login Screen] --> B[Auth Provider]
+        C[Register Screen] --> D[Firebase Auth]
+        C --> E[Firestore: users]
+        F[Add Employee] --> G[Face Register Screen]
+        G --> H[FastAPI /register]
+        G --> D
+        G --> E
+        I[Attendance Screen] --> J[Camera Capture]
+        J --> K[FastAPI /match]
+        K --> L{Face Matched?}
+        L -->|Yes| M[Cloudinary Upload]
+        L -->|Yes| N[Firestore: attendance]
+        L -->|Yes| O[Firestore: siteLocations/.../attendance]
+        L -->|No| P[Alert: Not Recognized]
+    end
+
+    subgraph Backend Server
+        H --> Q[embeddings/*.npy]
+        K --> Q
+    end
+
+    subgraph External Services
+        D --> R[Firebase Auth]
+        E --> S[Firebase Firestore]
+        N --> S
+        O --> S
+        M --> T[Cloudinary CDN]
+    end

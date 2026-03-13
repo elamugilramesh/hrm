@@ -1,0 +1,66 @@
+stateDiagram-v2
+    direction TB
+
+    state "👤 User Account Lifecycle" as USER_LIFECYCLE {
+        [*] --> Unregistered
+
+        Unregistered --> RegisteredPending : Self-Register / Admin Creates
+        state "Registered\n(Pending Approval)\naction = false" as RegisteredPending
+
+        RegisteredPending --> Active : Super Admin Approves
+        state "Active Employee\naction = true" as Active
+
+        Active --> Suspended : Super Admin Suspends
+        state "Suspended\naction = false" as Suspended
+
+        Suspended --> Active : Super Admin Re-Approves
+
+        Active --> FaceRegistered : Face Registration Complete
+        state "Face Registered\nfaceRegistered = true" as FaceRegistered
+
+        FaceRegistered --> AdminPending : Request Admin Access
+        state "Admin Access\nPending" as AdminPending
+
+        AdminPending --> AdminActive : Super Admin Grants
+        state "Admin Active\nadminAccessApproved = true" as AdminActive
+
+        AdminActive --> FaceRegistered : Super Admin Revokes
+    }
+
+    state "📋 Attendance Marking Process" as ATTENDANCE_FLOW {
+        [*] --> Idle
+
+        state "Idle\n(No Attendance)" as Idle
+        Idle --> CapturingFace : Open Camera
+
+        state "Capturing Face\n(Camera Active)" as CapturingFace
+        CapturingFace --> Processing : Photo Taken
+
+        state "Processing" as Processing {
+            [*] --> SendingToAPI
+            state "Sending to\nFastAPI /match" as SendingToAPI
+            SendingToAPI --> ExtractingEmbedding
+            state "Extracting\nArcFace Embedding" as ExtractingEmbedding
+            ExtractingEmbedding --> MatchingDB
+            state "Matching Against\nStored Embeddings" as MatchingDB
+        }
+
+        Processing --> Matched : Match Found\n(L2 ≤ 10.0)
+        Processing --> NotRecognized : No Match
+
+        state "Matched ✅" as Matched {
+            [*] --> UploadingPhoto
+            state "Upload Photo\nto Cloudinary" as UploadingPhoto
+            UploadingPhoto --> SavingAttendance
+            state "Save to Firestore\nattendance collection" as SavingAttendance
+            SavingAttendance --> SavingSiteAttendance
+            state "Save to Firestore\nsiteAttendance" as SavingSiteAttendance
+        }
+
+        Matched --> Success : All Saved
+        state "Attendance Marked\nSuccessfully ✅" as Success
+        Success --> [*]
+
+        state "Not Recognized ❌" as NotRecognized
+        NotRecognized --> Idle : Try Again
+    }

@@ -1,0 +1,69 @@
+graph LR
+    subgraph MOBILE["📱 Mobile Application Package"]
+        direction TB
+        subgraph AUTH_MOD["Authentication Module"]
+            AP["🔧 AuthProvider"]
+            LS["🖥️ LoginScreen"]
+            RS["🖥️ RegisterScreen"]
+            LS --> AP
+            RS --> AP
+        end
+        subgraph ATT_MOD["Attendance Module"]
+            ATS["🖥️ AttendanceScreen"]
+            ATS --> |"ICamera"| CAM_INT["📷 Camera Interface"]
+            ATS --> |"ILocation"| LOC_INT["📍 Location Interface"]
+        end
+        subgraph ADMIN_MOD["Admin Module"]
+            ADM["🖥️ AdminDashboard"]
+            AE["🖥️ AddEmployee"]
+            FRS["🖥️ FaceRegisterScreen"]
+            EP["🖥️ EditProfile"]
+            AE --> FRS
+        end
+        subgraph SADMIN_MOD["Super Admin Module"]
+            SADM["🖥️ SuperAdminDashboard"]
+            SAP["🖥️ SuperAdminProfile"]
+            SAC["🖥️ SuperAdminCapture"]
+        end
+        subgraph COMMON_MOD["Common Module"]
+            DS["🖥️ DashboardScreen"]
+            PS["🖥️ ProfileScreen"]
+            NAV["🧭 AppNavigator"]
+        end
+    end
+
+    subgraph BACKEND_PKG["🖥️ Backend Services Package"]
+        direction TB
+        FAPI["⚡ FastAPI App"]
+        DFE["🧠 DeepFace Engine"]
+        EMBS["💾 Embedding Storage"]
+        FAPI --> DFE
+        DFE --> EMBS
+    end
+
+    subgraph EXT_PKG["☁️ External Services Package"]
+        direction TB
+        FA["🔐 Firebase Auth"]
+        FFS["🗄️ Cloud Firestore"]
+        CLD["🖼️ Cloudinary"]
+    end
+
+    AP --> |"IAuth"| FA
+    RS --> |"IFirestore"| FFS
+    ATS --> |"IFaceAPI"| FAPI
+    ATS --> |"ICloudinary"| CLD
+    ATS --> |"IFirestore"| FFS
+    FRS --> |"IFaceAPI"| FAPI
+    FRS --> |"IFirestore"| FFS
+    ADM --> |"IFirestore"| FFS
+    SADM --> |"IFirestore"| FFS
+    EP --> |"IFirestore"| FFS
+
+    style MOBILE fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    style BACKEND_PKG fill:#fbe9e7,stroke:#d84315,stroke-width:2px
+    style EXT_PKG fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style AUTH_MOD fill:#e8eaf6,stroke:#3f51b5
+    style ATT_MOD fill:#fff3e0,stroke:#ef6c00
+    style ADMIN_MOD fill:#fce4ec,stroke:#c62828
+    style SADMIN_MOD fill:#f3e5f5,stroke:#7b1fa2
+    style COMMON_MOD fill:#e0f7fa,stroke:#00838f
